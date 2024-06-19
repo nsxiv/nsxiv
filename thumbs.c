@@ -255,7 +255,7 @@ CLEANUP void tns_free(tns_t *tns)
 	cache_tmpfile = cache_tmpfile_base = NULL;
 }
 
-static Imlib_Image tns_scale_down(Imlib_Image im, int dim)
+static Imlib_Image tns_scale(Imlib_Image im, int dim, int only_scale_down)
 {
 	int w, h;
 	float z, zw, zh;
@@ -266,9 +266,8 @@ static Imlib_Image tns_scale_down(Imlib_Image im, int dim)
 	zw = (float)dim / (float)w;
 	zh = (float)dim / (float)h;
 	z = MIN(zw, zh);
-	z = MIN(z, 1.0);
 
-	if (z < 1.0) {
+	if ((only_scale_down && z < 1.0f) || (!only_scale_down && z != 1.0f)) {
 		const float round = 0.5f;
 		imlib_context_set_anti_alias(1);
 		im = imlib_create_cropped_scaled_image(0, 0, w, h, MAX(z * w + round, 1),
@@ -282,7 +281,7 @@ static Imlib_Image tns_scale_down(Imlib_Image im, int dim)
 
 bool tns_load(tns_t *tns, int n, bool force, bool cache_only)
 {
-	int maxwh = thumb_sizes[ARRLEN(thumb_sizes) - 1];
+	int maxwh = THUMB_MAX_CACHE_RESOLUTION;
 	bool cache_hit = false;
 	char *cfile;
 	thumb_t *t;
@@ -378,7 +377,7 @@ bool tns_load(tns_t *tns, int n, bool force, bool cache_only)
 #if HAVE_LIBEXIF
 		exif_auto_orientate(file);
 #endif
-		im = tns_scale_down(im, maxwh);
+		im = tns_scale(im, maxwh, true);
 		imlib_context_set_image(im);
 		if (imlib_image_get_width() == maxwh || imlib_image_get_height() == maxwh)
 			tns_cache_write(tns, im, filepath, true);
@@ -387,7 +386,7 @@ bool tns_load(tns_t *tns, int n, bool force, bool cache_only)
 	if (cache_only) {
 		imlib_free_image_and_decache();
 	} else {
-		t->im = tns_scale_down(im, thumb_sizes[tns->zl]);
+		t->im = tns_scale(im, thumb_sizes[tns->zl], false);
 		imlib_context_set_image(t->im);
 		t->w = imlib_image_get_width();
 		t->h = imlib_image_get_height();
