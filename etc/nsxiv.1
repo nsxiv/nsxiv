@@ -152,6 +152,11 @@ section for more information on the argument format.
 These options are mutually exclusive, if they are specified more than once then
 only the final one takes effect.
 .TP
+.BI "\-\-thumb\-size " SIZE
+Set the target thumbnail dimension to
+.I SIZE
+pixels (max 720).
+.TP
 .BI "\-\-update\-cache"
 Update the thumbnail cache (creating them if necessary) of the given arguments
 and exit. Can be used along with
@@ -295,6 +300,11 @@ times.
 .TP
 .B R
 Reload all thumbnails.
+.TP
+.B =
+Reset thumbnail size to default, or
+.I count
+pixels.
 .SS Image mode
 The following keyboard commands are only available in image mode:
 .TP

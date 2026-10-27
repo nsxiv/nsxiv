@@ -90,6 +90,7 @@ void parse_options(int argc, char **argv)
 		OPT_CD,
 		OPT_UC,
 		OPT_HIDDEN,
+		OPT_TS,
 		OPT_AF
 	};
 	static const struct optparse_long longopts[] = {
@@ -129,6 +130,7 @@ void parse_options(int argc, char **argv)
 		{ "cache-allow",   OPT_CA,   OPTPARSE_REQUIRED },
 		{ "cache-deny",    OPT_CD,   OPTPARSE_REQUIRED },
 		{ "update-cache",  OPT_UC,   OPTPARSE_NONE },
+		{ "thumb-size",    OPT_TS,   OPTPARSE_REQUIRED },
 		{ 0 }, /* end */
 	};
 
@@ -165,6 +167,7 @@ void parse_options(int argc, char **argv)
 
 	_options.tns_filters = TNS_FILTERS;
 	_options.tns_filters_is_blacklist = TNS_FILTERS_IS_BLACKLIST;
+	_options.thumb_size = 0;
 	_options.quiet = false;
 	_options.thumb_mode = false;
 	_options.clean_cache = false;
@@ -304,6 +307,12 @@ void parse_options(int argc, char **argv)
 			break;
 		case OPT_UC:
 			_options.update_cache = true;
+			break;
+		case OPT_TS:
+			n = strtol(op.optarg, &end, 0);
+			if (*end != '\0' || n < 0 || n > TNS_MAX_SIZE)
+				error(EXIT_FAILURE, 0, "Invalid thumbnail size: %s", op.optarg);
+			_options.thumb_size = n;
 			break;
 		}
 	}

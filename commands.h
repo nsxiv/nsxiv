@@ -44,6 +44,7 @@ bool ci_toggle_antialias(arg_t);
 bool ct_move_sel(arg_t);
 bool ct_reload_all(arg_t);
 bool ct_scroll(arg_t);
+bool ct_set_zoom(arg_t);
 bool ct_drag_mark_image(arg_t);
 bool ct_select(arg_t);
 
@@ -92,6 +93,7 @@ bool ct_select(arg_t);
 #define t_move_sel { ct_move_sel, MODE_THUMB }
 #define t_reload_all { ct_reload_all, MODE_THUMB }
 #define t_scroll { ct_scroll, MODE_THUMB }
+#define t_set_zoom { ct_set_zoom, MODE_THUMB }
 #define t_drag_mark_image { ct_drag_mark_image, MODE_THUMB }
 #define t_select { ct_select, MODE_THUMB }
 

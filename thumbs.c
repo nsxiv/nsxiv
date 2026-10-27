@@ -166,15 +166,34 @@ void tns_clean_cache(void)
 	r_closedir(&dir);
 }
 
+bool tns_set_size(tns_t *tns, int size)
+{
+	int i;
+
+	if (size == 0)
+		size = thumb_sizes[THUMB_SIZE];
+	if (size < 0 || size > TNS_MAX_SIZE || size == tns->size)
+		return false;
+
+	tns->size = size;
+	tns->bw = MIN(((size - 1) >> 5) + 1u, 4);
+	tns->dim = size + 2 * tns->bw + 6;
+
+	if (tns->thumbs != NULL) {
+		for (i = 0; i < *tns->cnt; i++)
+			tns_unload(tns, i);
+		tns->dirty = true;
+	}
+
+	return true;
+}
+
 void tns_init(tns_t *tns, fileinfo_t *tns_files, const int *cnt, int *sel, win_t *win)
 {
 	int len;
 	const char *homedir, *dsuffix = "";
 
-	if (cnt != NULL && *cnt > 0)
-		tns->thumbs = ecalloc(*cnt, sizeof(*tns->thumbs));
-	else
-		tns->thumbs = NULL;
+	tns->thumbs = NULL;
 	tns->files = tns_files;
 	tns->cnt = cnt;
 	tns->initnext = tns->loadnext = 0;
@@ -182,9 +201,13 @@ void tns_init(tns_t *tns, fileinfo_t *tns_files, const int *cnt, int *sel, win_t
 	tns->sel = sel;
 	tns->win = win;
 	tns->dirty = false;
+	tns->size = 0;
 
-	tns->zl = THUMB_SIZE;
-	tns_zoom(tns, 0);
+	if (!tns_set_size(tns, options->thumb_size))
+		error(EXIT_FAILURE, 0, "Invalid thumbnail size: %d", options->thumb_size);
+
+	if (cnt != NULL && *cnt > 0)
+		tns->thumbs = ecalloc(*cnt, sizeof(*tns->thumbs));
 
 	tns->filters = NULL;
 	tns->filters_cnt = 0;
@@ -386,7 +409,7 @@ bool tns_load(tns_t *tns, int n, bool force, bool cache_only)
 	if (cache_only) {
 		imlib_free_image_and_decache();
 	} else {
-		t->im = tns_scale(im, thumb_sizes[tns->zl], false);
+		t->im = tns_scale(im, tns->size, false);
 		imlib_context_set_image(t->im);
 		t->w = imlib_image_get_width();
 		t->h = imlib_image_get_height();
@@ -488,8 +511,8 @@ void tns_render(tns_t *tns)
 		t = &tns->thumbs[i];
 		(void)file_realpath(&tns->files[i], 1);
 		if (t->im != NULL && !(tns->files[i].flags & FF_TN_NEEDS_UPDATE)) {
-			t->x = x + (thumb_sizes[tns->zl] - t->w) / 2;
-			t->y = y + (thumb_sizes[tns->zl] - t->h) / 2;
+			t->x = x + (tns->size - t->w) / 2;
+			t->y = y + (tns->size - t->h) / 2;
 			imlib_context_set_image(t->im);
 			imlib_render_image_on_drawable_at_size(t->x, t->y, t->w, t->h);
 			if (tns->files[i].flags & FF_MARK)
@@ -605,23 +628,18 @@ bool tns_scroll(tns_t *tns, direction_t dir, bool screen)
 
 bool tns_zoom(tns_t *tns, int d)
 {
-	int i, oldzl;
+	int i, bigger = TNS_MAX_SIZE + 1, smaller = -1;
 
-	oldzl = tns->zl;
-	tns->zl += -(d < 0) + (d > 0);
-	tns->zl = MAX(tns->zl, 0);
-	tns->zl = MIN(tns->zl, (int)ARRLEN(thumb_sizes) - 1);
+	if (d == 0)
+		return false;
 
-	tns->bw = ((thumb_sizes[tns->zl] - 1) >> 5) + 1;
-	tns->bw = MIN(tns->bw, 4);
-	tns->dim = thumb_sizes[tns->zl] + 2 * tns->bw + 6;
-
-	if (tns->zl != oldzl) {
-		for (i = 0; i < *tns->cnt; i++)
-			tns_unload(tns, i);
-		tns->dirty = true;
+	for (i = 0; i < (int)ARRLEN(thumb_sizes); i++) {
+		if (thumb_sizes[i] > tns->size)
+			bigger = MIN(bigger, thumb_sizes[i]);
+		else if (thumb_sizes[i] < tns->size)
+			smaller = MAX(smaller, thumb_sizes[i]);
 	}
-	return tns->zl != oldzl;
+	return tns_set_size(tns, d > 0 ? bigger : smaller);
 }
 
 int tns_translate(tns_t *tns, int x, int y)

@@ -81,7 +81,7 @@ static const bool TNS_FILTERS_IS_BLACKLIST = false;
 #endif
 #ifdef INCLUDE_THUMBS_CONFIG
 
-/* thumbnail sizes in pixels (width == height): */
+/* thumbnail sizes in pixels (width == height), in ascending order: */
 static const int thumb_sizes[] = { 32, 64, 96, 128, 160, 192, 256, 320 };
 
 /* thumbnail size at startup, index into thumb_sizes[]: */
@@ -150,6 +150,7 @@ static const keymap_t keys[] = {
 	{ 0,            XK_l,             t_move_sel,           DIR_RIGHT },
 	{ 0,            XK_Right,         t_move_sel,           DIR_RIGHT },
 	{ 0,            XK_R,             t_reload_all,         None },
+	{ 0,            XK_equal,         t_set_zoom,           0 },
 
 	{ 0,            XK_n,             i_navigate,           +1 },
 	{ 0,            XK_n,             i_scroll_to_edge,     DIR_LEFT | DIR_UP },

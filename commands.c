@@ -423,6 +423,11 @@ bool ct_reload_all(arg_t _)
 	return true;
 }
 
+bool ct_set_zoom(arg_t size)
+{
+	return tns_set_size(&tns, prefix ? prefix : size);
+}
+
 bool ct_scroll(arg_t dir)
 {
 	return tns_scroll(&tns, dir, false);

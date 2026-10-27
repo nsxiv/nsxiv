@@ -278,6 +278,7 @@ struct opt {
 
 	/* misc flags: */
 	const char *tns_filters;
+	int thumb_size;
 	bool tns_filters_is_blacklist;
 	bool quiet;
 	bool thumb_mode;
@@ -293,6 +294,8 @@ void parse_options(int, char**);
 
 
 /* thumbs.c */
+
+enum { TNS_MAX_SIZE = 720 };
 
 typedef struct {
 	Imlib_Image im;
@@ -323,7 +326,7 @@ struct tns {
 	int y;
 	int cols;
 	int rows;
-	int zl;
+	int size;
 	int bw;
 	int dim;
 
@@ -344,6 +347,7 @@ void tns_mark(tns_t*, int, bool);
 void tns_highlight(tns_t*, int, bool);
 bool tns_move_selection(tns_t*, direction_t, int);
 bool tns_scroll(tns_t*, direction_t, bool);
+bool tns_set_size(tns_t*, int);
 bool tns_zoom(tns_t*, int);
 int tns_translate(tns_t*, int, int);
 
