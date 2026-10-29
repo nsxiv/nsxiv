@@ -94,6 +94,20 @@ static bool tns_cache_whitelisted(tns_t *tns, const char *filepath)
 	return tns->filters_is_blacklist; /* no match */
 }
 
+static bool tns_use_webp(void)
+{
+	/* needed for webp saver alpha fix + loader/saver query functions */
+#if IMLIB2_VERSION >= IMLIB2_VERSION_(1, 13, 0)
+	static int use_webp = -1;
+
+	if (use_webp < 0)
+		use_webp = imlib_have_loader_for("webp") && imlib_have_saver_for("webp");
+	return use_webp;
+#else
+	return false;
+#endif
+}
+
 static void tns_cache_write(tns_t *tns, Imlib_Image im, const char *filepath, bool force)
 {
 	char *cfile, *dirend;
@@ -119,7 +133,11 @@ static void tns_cache_write(tns_t *tns, Imlib_Image im, const char *filepath, bo
 				*dirend = '/';
 			}
 			imlib_context_set_image(im);
-			if (imlib_image_has_alpha()) {
+			if (tns_use_webp()) {
+				imlib_image_set_format("webp");
+				imlib_image_attach_data_value("quality", NULL, 85, NULL);
+				imlib_image_attach_data_value("compression", NULL, 8, NULL);
+			} else if (imlib_image_has_alpha()) {
 				imlib_image_set_format("png");
 				imlib_image_attach_data_value("compression", NULL, 8, NULL);
 			} else {
