@@ -91,7 +91,7 @@ static const int THUMB_SIZE = 3;
  * filesize and quality of the cached thumbnail while decreasing the loading and
  * saving speed. keeping the value below 256 is recommended.
  */
-static const int THUMB_MAX_CACHE_RESOLUTION = 160;
+static const int THUMB_MAX_CACHE_RESOLUTION = 192;
 
 #endif
 #ifdef INCLUDE_MAPPINGS_CONFIG
